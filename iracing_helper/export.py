@@ -253,9 +253,18 @@ def regenerate_from_pattern(image: Gimp.Image):
 
     visibility_dict = get_high_level_layer_visibility(lm)
 
-    regenerate_channels(image, lm)
+    meta_layer = lm.layer(L_META)
+    children = meta_layer.get_children()
+    
+    template_type_layer = children[2].get_name().split(':')
+    template_type = template_type_layer[1] if len(template_type_layer) == 2  else None
+    if template_type == 'v2':
+        Gimp.message('Exporting v2 template')
+    else:
+        Gimp.message('Exporting legacy template')
 
-    export_to_iracing(image, lm)
+        regenerate_channels(image, lm)
+        export_to_iracing(image, lm)
 
     set_high_level_layer_visibility(lm, visibility_dict)
 
