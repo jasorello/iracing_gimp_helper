@@ -1,5 +1,6 @@
 from gi.repository import Gimp, Gio
 from const import *
+from collections import defaultdict
 import util
 
 REQUIRED_HIGH_LEVEL_LAYERS = [
@@ -35,7 +36,11 @@ def get_high_level_layer_visibility(lm:util.LayerManager):
     """
     visibility_dict = {}
     for layer_name in REQUIRED_HIGH_LEVEL_LAYERS:
-        layer = lm.layer(layer_name)
+        try:
+            layer = lm.layer(layer_name, False)
+        except util.ConfigurationException as e:
+            Gimp.message(str(e))
+
         if layer:
             visibility_dict[layer_name] = layer.get_visible()
 
@@ -45,38 +50,85 @@ def get_high_level_layer_visibility(lm:util.LayerManager):
 
 def set_high_level_layer_visibility(lm: util.LayerManager, visibility_dict):
     for layer_name, visibility in visibility_dict.items():
-        lm.set_visible(layer_name, visibility)
+        lm.set_layer_visible_by_name(layer_name, visibility)
 
+def show_paint_v2(lm: util.LayerManager):
+    """
+    Enable/disable layers so that only paint-specific layers are visible
+    """
+    lm.set_layer_visible_by_name(L_SPEC_MAP, False)
+    lm.set_layer_visible_by_name(L_TURN_OFF_BEFORE_EXPORT, False)
+    lm.set_layer_visible_by_name(L_PAINTABLE_AREA, True)
+
+    lm.set_layer_visible_by_name(L_PAINT, True)
+    lm.set_layer_visible_by_name(L_DECALS, True)
+    lm.set_layer_visible_by_name(L_CAR_PATTERNS, True)
+    lm.set_layer_visible_by_name(L_PIT_STUFF, True)
+
+def show_spec_v2(lm: util.LayerManager):
+    """
+    Enable/disable layers so that only spec-map layers are visible
+    """
+    lm.set_layer_visible_by_name(L_SPEC_MAP, True)
+    lm.set_layer_visible_by_name(L_TURN_OFF_BEFORE_EXPORT, False)
+    lm.set_layer_visible_by_name(L_PAINTABLE_AREA, False)
+
+def show_pattern_v2(lm: util.LayerManager):
+    """
+    Enable/disable layers so that only pattern layers are visible
+    """
+
+    lm.set_layer_visible_by_name(L_SPEC_MAP, False)
+    lm.set_layer_visible_by_name(L_TURN_OFF_BEFORE_EXPORT, False)
+    lm.set_layer_visible_by_name(L_PAINTABLE_AREA, True)
+
+    lm.set_layer_visible_by_name(L_PAINT, True)
+    lm.set_layer_visible_by_name(L_CAR_PATTERNS, True)
+    lm.set_layer_visible_by_name(L_DECALS, False)
+    lm.set_layer_visible_by_name(L_PIT_STUFF, False)
+
+def show_decals_v2(lm: util.LayerManager):
+    """
+    Enable/disable layers so that only decal layers are visible
+    """
+    lm.set_layer_visible_by_name(L_SPEC_MAP, False)
+    lm.set_layer_visible_by_name(L_TURN_OFF_BEFORE_EXPORT, False)
+    lm.set_layer_visible_by_name(L_PAINTABLE_AREA, True)
+
+    lm.set_layer_visible_by_name(L_PAINT, True)
+    lm.set_layer_visible_by_name(L_DECALS, True)
+    lm.set_layer_visible_by_name(L_CAR_PATTERN, False)
+    lm.set_layer_visible_by_name(L_PIT_STUFF, False)
 
 def show_paint(lm: util.LayerManager):
     """
     Enable/disable layers so that only paint-specific layers are visible
     """
-    lm.set_visible(L_SPEC_MAP, False)
-    lm.set_visible(L_TURN_OFF_BEFORE_EXPORT, False)
-    lm.set_visible(L_PAINTABLE_AREA, True)
+    lm.set_layer_visible_by_name(L_SPEC_MAP, False)
+    lm.set_layer_visible_by_name(L_TURN_OFF_BEFORE_EXPORT, False)
+    lm.set_layer_visible_by_name(L_PAINTABLE_AREA, True)
 
-    lm.set_visible(L_PAINT, True)
-    lm.set_visible(L_DECALS, True)
-    lm.set_visible(L_MASKS, True)
-    lm.set_visible(L_PIT_STUFF, True)
-    lm.set_visible(L_CARBON_FIBER, True, required=False)
+    lm.set_layer_visible_by_name(L_PAINT, True)
+    lm.set_layer_visible_by_name(L_DECALS, True)
+    lm.set_layer_visible_by_name(L_MASKS, True)
+    lm.set_layer_visible_by_name(L_PIT_STUFF, True)
+    lm.set_layer_visible_by_name(L_CARBON_FIBER, True, required=False)
 
-    lm.set_visible(L_CAR_PATTERNS, False)
-    lm.set_visible(L_CUSTOM_PATTERN, False)
+    lm.set_layer_visible_by_name(L_CAR_PATTERNS, False)
+    lm.set_layer_visible_by_name(L_CUSTOM_PATTERN, False)
 
 def show_spec(lm: util.LayerManager):
     """
     Enable/disable layers so that only spec-map layers are visible
     """
-    lm.set_visible(L_SPEC_MAP, True)
-    lm.set_visible(L_TURN_OFF_BEFORE_EXPORT, False)
-    lm.set_visible(L_PAINTABLE_AREA, False)
+    lm.set_layer_visible_by_name(L_SPEC_MAP, True)
+    lm.set_layer_visible_by_name(L_TURN_OFF_BEFORE_EXPORT, False)
+    lm.set_layer_visible_by_name(L_PAINTABLE_AREA, False)
 
-    lm.set_visible(L_PAINT, False)
+    lm.set_layer_visible_by_name(L_PAINT, False)
 
-    lm.set_visible(L_CAR_PATTERNS, False)
-    lm.set_visible(L_CUSTOM_PATTERN, False)
+    lm.set_layer_visible_by_name(L_CAR_PATTERNS, False)
+    lm.set_layer_visible_by_name(L_CUSTOM_PATTERN, False)
 
 
 def show_pattern(lm: util.LayerManager):
@@ -84,38 +136,38 @@ def show_pattern(lm: util.LayerManager):
     Enable/disable layers so that only pattern layers are visible
     """
 
-    lm.set_visible(L_SPEC_MAP, False)
-    lm.set_visible(L_TURN_OFF_BEFORE_EXPORT, False)
-    lm.set_visible(L_PAINTABLE_AREA, True)
+    lm.set_layer_visible_by_name(L_SPEC_MAP, False)
+    lm.set_layer_visible_by_name(L_TURN_OFF_BEFORE_EXPORT, False)
+    lm.set_layer_visible_by_name(L_PAINTABLE_AREA, True)
 
-    lm.set_visible(L_PAINT, False)
+    lm.set_layer_visible_by_name(L_PAINT, False)
 
-    lm.set_visible(L_CAR_PATTERNS, True)
-    lm.set_visible(L_CUSTOM_PATTERN, True)
+    lm.set_layer_visible_by_name(L_CAR_PATTERNS, True)
+    lm.set_layer_visible_by_name(L_CUSTOM_PATTERN, True)
 
-    lm.set_visible(L_CARBON_FIBER_PATTERN_LEFT, False, required=False)
-    lm.set_visible(L_CARBON_FIBER_PATTERN_RIGHT, False, required=False)
+    lm.set_layer_visible_by_name(L_CARBON_FIBER_PATTERN_LEFT, False, required=False)
+    lm.set_layer_visible_by_name(L_CARBON_FIBER_PATTERN_RIGHT, False, required=False)
 
 def show_decals(lm: util.LayerManager):
     """
     Enable/disable layers so that only decal layers are visible
     """
-    lm.set_visible(L_SPEC_MAP, False)
-    lm.set_visible(L_TURN_OFF_BEFORE_EXPORT, False)
-    lm.set_visible(L_PAINTABLE_AREA, True)
+    lm.set_layer_visible_by_name(L_SPEC_MAP, False)
+    lm.set_layer_visible_by_name(L_TURN_OFF_BEFORE_EXPORT, False)
+    lm.set_layer_visible_by_name(L_PAINTABLE_AREA, True)
 
-    lm.set_visible(L_PAINT, True)
-    lm.set_visible(L_DECALS, True)
-    lm.set_visible(L_MASKS, False)
-    lm.set_visible(L_PIT_STUFF, False)
+    lm.set_layer_visible_by_name(L_PAINT, True)
+    lm.set_layer_visible_by_name(L_DECALS, True)
+    lm.set_layer_visible_by_name(L_MASKS, False)
+    lm.set_layer_visible_by_name(L_PIT_STUFF, False)
 
-    lm.set_visible(L_CARBON_FIBER, False, required=False)
+    lm.set_layer_visible_by_name(L_CARBON_FIBER, False, required=False)
 
-    lm.set_visible(L_CAR_PATTERNS, False)
-    lm.set_visible(L_CUSTOM_PATTERN, False)
-    lm.set_visible(L_CARBON_FIBER_PATTERN_LEFT, False, required=False)
+    lm.set_layer_visible_by_name(L_CAR_PATTERNS, False)
+    lm.set_layer_visible_by_name(L_CUSTOM_PATTERN, False, required=False)
+    lm.set_layer_visible_by_name(L_CARBON_FIBER_PATTERN_LEFT, False, required=False)
 
-    lm.set_visible(L_CARBON_FIBER_PATTERN_RIGHT, False, required=False)
+    lm.set_layer_visible_by_name(L_CARBON_FIBER_PATTERN_RIGHT, False, required=False)
 
 
 def regenerate_channel_masks(image: Gimp.Image, channel_definition: dict):
@@ -208,6 +260,49 @@ def regenerate_channels(image: Gimp.Image, lm: util.LayerManager):
     if lm.layer(L_CF_RIGHT_MASK, required=False):
         remask_layers_from_channel(image, lm, [L_CF_RIGHT_MASK, L_CF_RIGHT_SPEC], C_CARBON_RIGHT)
 
+def reapply_spec_masks(image: Gimp.Image, lm: util.LayerManager):
+    Gimp.message("Regenerating spec layer masks from 'Car Pattern'")
+    pattern_layers = lm.layers_with_prefix(prefix='P', parent=L_CAR_PATTERN)
+    show_pattern_v2(lm)
+    pattern_channel_name_template = '{pattern_key}: Auto'
+    
+    pattern_dict = defaultdict(list)
+    for pattern_layer in pattern_layers:
+        pattern_num = pattern_layer.get_name().split(':')[0]
+        pattern_dict[pattern_num].append(pattern_layer)
+        pattern_layer.set_visible(False)
+        # lm.set_layer_visible_by_name(pattern_layer, False)
+
+    for pattern_key, pattern_layers in pattern_dict.items():
+        # Order shouldn't matter here
+        # Gimp.message(pattern_key)
+        for pattern_layer in pattern_layers:
+            pattern_layer.set_visible(True)
+        pattern_channel_name = pattern_channel_name_template.format(pattern_key=pattern_key)
+        pattern_channel = image.get_channel_by_name(pattern_channel_name)
+        if pattern_channel:
+            image.remove_channel(pattern_channel)
+        pattern_channel = Gimp.Channel.new_from_component(image, Gimp.ChannelType.ALPHA, pattern_channel_name)
+        image.insert_channel(pattern_channel, None, 0)
+
+    spec_layers = lm.layers_with_prefix(prefix='Autospec:P', parent=L_SPEC_MAP)
+    for spec_layer in spec_layers:
+        Gimp.message(spec_layer.get_name())
+        spec_related_pattern = spec_layer.get_name().split(':')[1]
+        remask_layers_from_channel(image, lm, [spec_layer.get_name()], pattern_channel_name_template.format(pattern_key=spec_related_pattern))
+
+
+def reapply_decal_mask(image: Gimp.Image, lm: util.LayerManager):
+    # Regenerate channels for decals from alpha channel in decals
+    Gimp.message('regenerating Decals')
+    show_decals_v2(lm)
+    regenerate_channel_masks(
+        image,
+        {C_DECAL_ALPHA: Gimp.ChannelType.ALPHA}, # alpha
+    )
+
+    remask_layers_from_channel(image, lm, [L_DECAL_SPEC], C_DECAL_ALPHA)
+
 
 def export_as_tga(image: Gimp.Image, path, filename):
     """
@@ -219,6 +314,25 @@ def export_as_tga(image: Gimp.Image, path, filename):
     output_file = Gio.File.new_for_path(full_path)
     Gimp.file_save(Gimp.RunMode.NONINTERACTIVE, export_image, output_file)
     export_image.delete()
+
+
+def export_to_iracing_v2(image: Gimp.Image, lm: util.LayerManager):
+    """
+    Exports the paint and spec layer to .tga for iracing
+    """
+    # Pull export info from META layer
+    meta_layer = lm.layer(L_META)
+    children = meta_layer.get_children()
+    path = children[0].get_name()
+    number = children[1].get_name()
+
+    Gimp.message('exporting car paint')
+    show_paint_v2(lm)
+    export_as_tga(image, path, f'car_{number}')
+
+    Gimp.message('exporting car specmap')
+    show_spec_v2(lm)
+    export_as_tga(image, path, f'car_spec_{number}')
 
 
 def export_to_iracing(image: Gimp.Image, lm: util.LayerManager):
@@ -238,6 +352,66 @@ def export_to_iracing(image: Gimp.Image, lm: util.LayerManager):
     Gimp.message('exporting car specmap')
     show_spec(lm)
     export_as_tga(image, path, f'car_spec_{number}')
+
+
+def flip_group(image, group, orientation=Gimp.OrientationType.HORIZONTAL):
+    """
+    Flips all of the layers within a group across the entire image canvas
+    Expects rasterized layers
+    """
+    image = group.get_image()
+
+    if orientation == Gimp.OrientationType.HORIZONTAL:
+        axis = image.get_width() / 2
+    else:
+        axis = image.get_height() / 2
+
+    def flip(item):
+        if item.is_group():
+            for child in item.get_children():
+                flip(child)
+        else:
+            item.transform_flip_simple(orientation, False, axis)
+
+    flip(group)
+
+
+def rasterize_group(group):
+    """
+    Generally we're working with vector layers here so we rasterize everything so that
+    existing transformations actually work
+    """
+    for child in group.get_children():
+        if isinstance(child, Gimp.Rasterizable):
+            child.rasterize()
+
+
+def mirror_groups(image: Gimp.Image, lm: util.LayerManager):
+
+    for preexisting_mirror_group in lm.layers_with_prefix(prefix='MIRROR:'):
+        image.remove_layer(preexisting_mirror_group)
+
+    pattern_layer = lm.layer(L_CAR_PATTERN)
+    children = [l for l in pattern_layer.get_children() if len(l.get_name().split(';')) > 1]
+    for child in children:
+        instructions = child.get_name().split(';')[1:]
+
+        duplicate = child.copy()
+        rasterize_group(duplicate)
+        duplicate.set_name(f'MIRROR:{child.get_name().split(';')[0]}')
+        image.insert_layer(duplicate, pattern_layer, image.get_item_position(child))
+
+        for instruction in instructions:
+            command, operands = instruction.split(':')
+            if command == 'flip':
+                [flip_type] = operands.split(',')
+                flip_type = Gimp.OrientationType.VERTICAL if flip_type == 'v' else Gimp.OrientationType.HORIZONTAL
+                flip_group(image, duplicate, flip_type)
+
+            if command == 'move':
+                _, x, y = duplicate.get_offsets()
+                shift_x, shift_y = operands.split(',')
+                duplicate.set_offsets(x + int(shift_x), y + int(shift_y))        
 
 
 def regenerate_from_pattern(image: Gimp.Image):
@@ -260,6 +434,11 @@ def regenerate_from_pattern(image: Gimp.Image):
     template_type = template_type_layer[1] if len(template_type_layer) == 2  else None
     if template_type == 'v2':
         Gimp.message('Exporting v2 template')
+
+        mirror_groups(image, lm)
+        reapply_spec_masks(image, lm)
+        reapply_decal_mask(image, lm)
+        export_to_iracing_v2(image, lm)
     else:
         Gimp.message('Exporting legacy template')
 

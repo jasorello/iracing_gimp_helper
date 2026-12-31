@@ -8,6 +8,7 @@ L_CARBON_FIBER_PATTERN_LEFT = 'Carbon Fiber Pattern Left'
 L_CARBON_FIBER_PATTERN_RIGHT = 'Carbon Fiber Pattern Right'
 L_PAINT = 'Paint'
 L_CAR_PATTERNS = 'Car Pattern'
+L_CAR_PATTERN = L_CAR_PATTERNS
 L_CUSTOM_PATTERN = 'Custom Pattern'
 L_SPEC_MAP = 'Spec Map'
 L_TURN_OFF_BEFORE_EXPORT = 'Turn Off Before Exporting TGA'
