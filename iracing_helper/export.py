@@ -283,6 +283,8 @@ def reapply_spec_masks(image: Gimp.Image, lm: util.LayerManager):
         if pattern_channel:
             image.remove_channel(pattern_channel)
         pattern_channel = Gimp.Channel.new_from_component(image, Gimp.ChannelType.ALPHA, pattern_channel_name)
+        pattern_channel.set_color_tag(Gimp.ColorTag.RED)
+
         image.insert_channel(pattern_channel, None, 0)
 
     spec_layers = lm.layers_with_prefix(prefix='Autospec:P', parent=L_SPEC_MAP)

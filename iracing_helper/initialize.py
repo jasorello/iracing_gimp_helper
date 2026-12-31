@@ -40,16 +40,16 @@ def copy_layer(image, layer, layer_group, position):
     layer_copy = layer.copy()
     image.insert_layer(layer_copy, layer_group, position)
 
-def move_spec_parts(image):
+def move_spec_parts(image, lm):
     # Move metallic parts
-    iracing_layer_group = util.get_layer(image, L_IRACING_METALLIC)
-    our_layer_group = util.get_layer(image, L_PARTS_METALLIC)
+    iracing_layer_group = lm.layer(L_IRACING_METALLIC)
+    our_layer_group = lm.layer(L_PARTS_METALLIC)
 
     copy_layer(image, iracing_layer_group.get_children()[0], our_layer_group, 0)
 
     # Move roughness parts
-    iracing_layer_group = util.get_layer(image, L_IRACING_ROUGHNESS)
-    our_layer_group = util.get_layer(image, L_PARTS_ROUGHNESS)
+    iracing_layer_group = lm.layer(L_IRACING_ROUGHNESS)
+    our_layer_group = lm.layer(L_PARTS_ROUGHNESS)
     copy_layer(image, iracing_layer_group.get_children()[0], our_layer_group, 0)
     
 
@@ -61,10 +61,11 @@ def prepare_paint_from_template(image):
     """
     image.undo_freeze()
 
+    lm = util.LayerManager(image=image)
+
     load_layers_to_image_from_template(image)
 
-    move_spec_parts(image)
-
+    move_spec_parts(image, lm)
 
     image.undo_thaw()
     return None
