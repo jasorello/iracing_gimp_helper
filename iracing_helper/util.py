@@ -1,19 +1,5 @@
 from gi.repository import Gimp
 
-# def get_layer(image, layer_name, required=True) -> Gimp.Layer:
-#     """
-#     Gets the expected layer or throws an exception. Use this for situations
-#     where the layer's presence is required
-
-#     TODO pull into layerManager
-#     """
-#     layer = image.get_layer_by_name(layer_name)
-#     if layer is None and required:
-#         message = f'Missing required layer {layer_name}'
-#         Gimp.message(message)
-#         raise ConfigurationException(message)
-#     return layer
-
 class LayerManager:
     """
     simple abstraction layer for pulling layers from the image
@@ -32,7 +18,7 @@ class LayerManager:
             raise ConfigurationException(message)
         return layer
 
-    def set_layer_visible_by_name(self, layer_name: str, visible: bool, required=True):
+    def set_layer_visible_by_name(self, layer_name: str, visible: bool, required=True) -> None:
         """
         helper method for setting visibility for layers by name
         (if you have the layer object, just use `layer.set_visible()`)
