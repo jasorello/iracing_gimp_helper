@@ -22,16 +22,18 @@ This plugin requires Gimp 3.x. If you're on 2.x, you can try to stumble through 
 ## Usage and How it Works
 
 ### Designing a pattern, choosing a color and spec map.
-This plugin enables a specific workflow when painting. You design the car's pattern using Red, Green, and Blue colors in the "Livery -> Car Pattern -> Custom Pattern" layer group. 
+This plugin enables a specific workflow when painting. You design the car's pattern using layers prefixed with `P#` in the `Car Pattern`
+layer group. These will be the real colors you want on the car, distinct from the previous RGB channel based implementation. I found vector layers to be very helpful here.
 
-The Color channels for these will be used to generate Channels which are used to mask the Colors you specify in "Livery -> Paint -> Masks" for each color.
+![Car pattern layout](doc/design.png)
 
-Likewise, these patterns will leverage the spec map for each color channel specified in "Spec Map"
+#### Mirrored design
+Optionally you can name a pattern group with `;` characters indicating a set of transforms. Currently limited to flip and move. On export, these layer groups will be transformed as declared, allowing you to paint a single side of the car and mirror it automatically
 
-To adjust the pattern, adjust it in RGB. To change the colors, adjust the layers in Masks. To change the reflective properties of each color in the pattern, adjust the layers in the appropriate Spec Map group.
+#### Spec layers
+For each distinct `P#` in your pattern, duplicate the spec group and give it the same `P#` to automatically have the spec layer masked to the that part of the car's pattern.
 
+Note that you should keep the order of the spec layers matching to the layers of your paint, otherwise you may get gross results.
+![Spec pattern layout](doc/spec.png)
 ### Decals
 Decals should go in "Livery -> Paint -> Decals". They will automatically have a spec layer updated for them so that they stand out from the base design
-
-### Carbon Fiber
-Optionally, you can add Blue to "Livery -> Car Pattern -> Carbon Fiber". Anything Blue in these layers will apply a Carbon Fiber pattern to the car.
